@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>David Sungani – GIS & Cartography Portfolio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Mono:wght@300;400;500&family=Lato:wght@300;400;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ink: #0d0d0d; --paper: #f5f0e8; --topo: #2a5c45; --topo-light: #3d8a67;
+      --accent: #c8783a; --accent-pale: #f2e0cc; --grid: #d4cec4; --muted: #6b6560; --white: #ffffff;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body { background: var(--paper); color: var(--ink); font-family: 'Lato', sans-serif; font-weight: 300; overflow-x: hidden; }
+    body::before { content: ''; position: fixed; inset: 0; background-image: repeating-radial-gradient(ellipse at 30% 40%, transparent 0, transparent 40px, rgba(42,92,69,0.04) 40px, rgba(42,92,69,0.04) 41px), repeating-radial-gradient(ellipse at 70% 60%, transparent 0, transparent 60px, rgba(42,92,69,0.03) 60px, rgba(42,92,69,0.03) 61px); pointer-events: none; z-index: 0; }
+
+    /* NAV */
+    nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; display: flex; align-items: center; justify-content: space-between; padding: 1.1rem 3rem; background: rgba(245,240,232,0.92); backdrop-filter: blur(12px); border-bottom: 1px solid var(--grid); }
+    .nav-logo { font-family: 'DM Mono', monospace; font-size: 0.78rem; letter-spacing: 0.18em; color: var(--topo); text-transform: uppercase; }
+    .nav-links { display: flex; gap: 2rem; list-style: none; }
+    .nav-links a { font-family: 'DM Mono', monospace; font-size: 0.7rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); text-decoration: none; transition: color 0.2s; }
+    .nav-links a:hover { color: var(--topo); }
+
+    /* HERO */
+    .hero { position: relative; min-height: 100vh; display: flex; align-items: center; padding: 8rem 3rem 4rem; overflow: hidden; }
+    .hero-grid { position: absolute; inset: 0; background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px); background-size: 60px 60px; opacity: 0.4; }
+    .hero-circles { position: absolute; right: 6%; top: 50%; transform: translateY(-50%); }
+    .hero-circles svg { width: 380px; height: 380px; opacity: 0.08; }
+    .hero-content { position: relative; z-index: 1; max-width: 680px; }
+    .hero-label { font-family: 'DM Mono', monospace; font-size: 0.72rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--topo); margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.8rem; }
+    .hero-label::before { content: ''; display: inline-block; width: 32px; height: 1px; background: var(--topo); }
+    h1 { font-family: 'Playfair Display', serif; font-size: clamp(3.2rem, 7vw, 6rem); font-weight: 900; line-height: 0.95; color: var(--ink); margin-bottom: 1.2rem; letter-spacing: -0.02em; }
+    h1 em { font-style: italic; color: var(--topo); }
+    .hero-sub { font-size: 1.05rem; color: var(--muted); line-height: 1.7; max-width: 480px; margin-bottom: 2.5rem; }
+    .hero-ctas { display: flex; gap: 1rem; flex-wrap: wrap; }
+    .btn-primary { display: inline-flex; align-items: center; gap: 0.5rem; background: var(--topo); color: var(--white); text-decoration: none; font-family: 'DM Mono', monospace; font-size: 0.76rem; letter-spacing: 0.1em; text-transform: uppercase; padding: 0.85rem 1.8rem; transition: background 0.2s, transform 0.2s; }
+    .btn-primary:hover { background: var(--ink); transform: translateY(-2px); }
+    .btn-secondary { display: inline-flex; align-items: center; gap: 0.5rem; background: transparent; color: var(--topo); text-decoration: none; font-family: 'DM Mono', monospace; font-size: 0.76rem; letter-spacing: 0.1em; text-transform: uppercase; padding: 0.85rem 1.8rem; border: 1px solid var(--topo); transition: all 0.2s; }
+    .btn-secondary:hover { background: var(--accent-pale); border-color: var(--accent); color: var(--accent); }
+    .coords { position: absolute; bottom: 2.5rem; right: 3rem; font-family: 'DM Mono', monospace; font-size: 0.68rem; color: var(--muted); letter-spacing: 0.1em; opacity: 0.6; }
+
+    /* SECTIONS */
+    section { position: relative; z-index: 1; padding: 6rem 3rem; }
+    .section-label { font-family: 'DM Mono', monospace; font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--accent); margin-bottom: 0.6rem; }
+    h2 { font-family: 'Playfair Display', serif; font-size: clamp(1.8rem, 3.5vw, 2.8rem); font-weight: 700; line-height: 1.15; color: var(--ink); margin-bottom: 1.5rem; }
+
+    /* ABOUT */
+    .about { background: var(--white); border-top: 1px solid var(--grid); }
+    .about-inner { max-width: 1100px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items: start; }
+    .about-text p { font-size: 1rem; line-height: 1.8; color: #3a3530; margin-bottom: 1.2rem; }
+    .about-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; margin-top: 2rem; }
+    .stat-card { border: 1px solid var(--grid); padding: 1.2rem; background: var(--paper); }
+    .stat-number { font-family: 'Playfair Display', serif; font-size: 2rem; font-weight: 900; color: var(--topo); line-height: 1; margin-bottom: 0.3rem; }
+    .stat-label { font-family: 'DM Mono', monospace; font-size: 0.63rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+    .skills-list { display: flex; flex-direction: column; gap: 1rem; }
+    .skill-item { display: flex; flex-direction: column; gap: 0.4rem; }
+    .skill-name { display: flex; justify-content: space-between; font-family: 'DM Mono', monospace; font-size: 0.72rem; color: var(--ink); }
+    .skill-bar { height: 3px; background: var(--grid); position: relative; }
+    .skill-fill { position: absolute; left: 0; top: 0; bottom: 0; background: var(--topo); }
+
+    /* WHAT A GIS ANALYST DOES */
+    .gis-role { background: var(--ink); }
+    .gis-role .section-label { color: var(--accent); }
+    .gis-role h2 { color: var(--paper); }
+    .gis-role-inner { max-width: 1100px; margin: 0 auto; }
+    .gis-intro { font-size: 1.05rem; line-height: 1.8; color: #9a9590; max-width: 700px; margin-bottom: 3rem; }
+    .gis-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: #1e2e24; }
+    .gis-card { background: #0d1a12; padding: 2rem 1.5rem; }
+    .gis-card-icon { font-size: 1.6rem; margin-bottom: 1rem; }
+    .gis-card h4 { font-family: 'Playfair Display', serif; font-size: 1rem; font-weight: 700; color: var(--paper); margin-bottom: 0.7rem; }
+    .gis-card p { font-size: 0.85rem; line-height: 1.7; color: #7a8a80; }
+    .gis-workflow { margin-top: 3rem; }
+    .gis-workflow h3 { font-family: 'Playfair Display', serif; font-size: 1.4rem; color: var(--paper); margin-bottom: 1.5rem; }
+    .workflow-steps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0; position: relative; }
+    .workflow-steps::before { content: ''; position: absolute; top: 1.5rem; left: 10%; right: 10%; height: 1px; background: var(--topo); z-index: 0; }
+    .workflow-step { text-align: center; position: relative; z-index: 1; padding: 0 0.5rem; }
+    .workflow-dot { width: 12px; height: 12px; background: var(--topo); border-radius: 50%; margin: 0 auto 0.8rem; border: 2px solid #0d1a12; }
+    .workflow-num { font-family: 'DM Mono', monospace; font-size: 0.6rem; color: var(--accent); letter-spacing: 0.1em; margin-bottom: 0.4rem; }
+    .workflow-label { font-family: 'DM Mono', monospace; font-size: 0.68rem; color: #7a8a80; line-height: 1.4; }
+
+    /* EXPERIENCE */
+    .experience { background: var(--paper); }
+    .experience-inner { max-width: 900px; margin: 0 auto; }
+    .timeline { position: relative; padding-left: 2rem; }
+    .timeline::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 1px; background: var(--grid); }
+    .timeline-item { position: relative; padding: 0 0 2.5rem 2rem; }
+    .timeline-item::before { content: ''; position: absolute; left: -2rem; top: 0.4rem; width: 9px; height: 9px; background: var(--topo); border-radius: 50%; transform: translateX(50%); }
+    .timeline-date { font-family: 'DM Mono', monospace; font-size: 0.68rem; letter-spacing: 0.12em; color: var(--accent); text-transform: uppercase; margin-bottom: 0.3rem; }
+    .timeline-title { font-family: 'Playfair Display', serif; font-size: 1.15rem; font-weight: 700; color: var(--ink); margin-bottom: 0.15rem; }
+    .timeline-org { font-family: 'DM Mono', monospace; font-size: 0.74rem; color: var(--topo-light); margin-bottom: 0.7rem; }
+    .timeline-duties { list-style: none; padding: 0; }
+    .timeline-duties li { font-size: 0.9rem; line-height: 1.7; color: var(--muted); padding-left: 1rem; position: relative; margin-bottom: 0.3rem; }
+    .timeline-duties li::before { content: '—'; position: absolute; left: 0; color: var(--grid); }
+
+    /* PROJECTS */
+    .projects-section { background: var(--white); }
+    .projects-inner { max-width: 1100px; margin: 0 auto; }
+    .projects-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 3rem; }
+    .projects-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5px; background: var(--grid); }
+    .project-card { background: var(--white); transition: background 0.25s; display: flex; flex-direction: column; }
+    .project-card:hover { background: var(--paper); }
+    .project-map { width: 100%; aspect-ratio: 16/9; overflow: hidden; background: #eef5f1; flex-shrink: 0; }
+    .project-map svg { width: 100%; height: 100%; }
+    .project-body { padding: 1.8rem; flex: 1; display: flex; flex-direction: column; }
+    .project-tag { display: inline-block; font-family: 'DM Mono', monospace; font-size: 0.63rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--topo-light); background: rgba(61,138,103,0.1); padding: 0.2rem 0.55rem; margin-bottom: 0.8rem; }
+    .project-title { font-family: 'Playfair Display', serif; font-size: 1.1rem; font-weight: 700; color: var(--ink); margin-bottom: 0.7rem; line-height: 1.3; }
+    .project-desc { font-size: 0.86rem; line-height: 1.7; color: var(--muted); margin-bottom: 1.2rem; flex: 1; }
+    .project-tools { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+    .tool-chip { font-family: 'DM Mono', monospace; font-size: 0.6rem; color: var(--muted); border: 1px solid var(--grid); padding: 0.18rem 0.45rem; }
+
+    /* CERTIFICATES */
+    .certs-section { background: var(--paper); }
+    .certs-inner { max-width: 1100px; margin: 0 auto; }
+    .certs-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.2rem; margin-bottom: 3rem; }
+    .cert-card { background: var(--white); border: 1px solid var(--grid); padding: 1.5rem; position: relative; overflow: hidden; transition: transform 0.2s; }
+    .cert-card:hover { transform: translateY(-3px); }
+    .cert-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--topo); }
+    .cert-year { font-family: 'DM Mono', monospace; font-size: 0.66rem; letter-spacing: 0.12em; color: var(--accent); margin-bottom: 0.5rem; }
+    .cert-name { font-family: 'Playfair Display', serif; font-size: 1rem; font-weight: 700; color: var(--ink); margin-bottom: 0.4rem; line-height: 1.3; }
+    .cert-org { font-family: 'DM Mono', monospace; font-size: 0.68rem; color: var(--topo-light); }
+
+    /* EDUCATION */
+    .edu-block { background: var(--ink); padding: 3rem; margin-top: 0; }
+    .edu-block .section-label { color: var(--accent); }
+    .edu-block h3 { font-family: 'Playfair Display', serif; font-size: 1.6rem; font-weight: 700; color: var(--paper); margin-bottom: 1.5rem; }
+    .edu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+    .edu-card { border: 1px solid #2a3d30; padding: 1.8rem; }
+    .edu-degree { font-family: 'Playfair Display', serif; font-size: 1.1rem; font-weight: 700; color: var(--paper); margin-bottom: 0.4rem; }
+    .edu-inst { font-family: 'DM Mono', monospace; font-size: 0.72rem; color: var(--topo-light); margin-bottom: 0.3rem; }
+    .edu-year { font-family: 'DM Mono', monospace; font-size: 0.66rem; color: var(--muted); }
+
+    /* CONTACT */
+    .contact { background: var(--paper); border-top: 1px solid var(--grid); }
+    .contact-inner { max-width: 900px; margin: 0 auto; }
+    .contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; margin-top: 2rem; align-items: start; }
+    .contact-info h3 { font-family: 'Playfair Display', serif; font-size: 1.4rem; font-weight: 700; margin-bottom: 1.5rem; }
+    .contact-item { display: flex; align-items: flex-start; gap: 0.8rem; margin-bottom: 1.3rem; }
+    .contact-icon { width: 36px; height: 36px; background: var(--topo); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .contact-detail { font-family: 'DM Mono', monospace; font-size: 0.76rem; line-height: 1.7; }
+    .contact-detail a { color: var(--topo); text-decoration: none; display: block; }
+    .contact-detail a:hover { color: var(--accent); }
+    .contact-detail span { display: block; font-size: 0.63rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.2rem; }
+    .refs h3 { font-family: 'Playfair Display', serif; font-size: 1.4rem; font-weight: 700; margin-bottom: 1.5rem; }
+    .ref-item { border-left: 2px solid var(--topo); padding-left: 1rem; margin-bottom: 1.2rem; }
+    .ref-name { font-weight: 700; font-size: 0.92rem; margin-bottom: 0.2rem; }
+    .ref-role { font-family: 'DM Mono', monospace; font-size: 0.67rem; color: var(--topo-light); margin-bottom: 0.3rem; }
+    .ref-contact { font-family: 'DM Mono', monospace; font-size: 0.67rem; color: var(--muted); }
+
+    /* FOOTER */
+    footer { position: relative; z-index: 1; background: var(--ink); color: var(--muted); padding: 2rem 3rem; display: flex; justify-content: space-between; align-items: center; }
+    footer .footer-logo { font-family: 'Playfair Display', serif; font-size: 1rem; color: var(--paper); font-style: italic; }
+    footer .footer-copy { font-family: 'DM Mono', monospace; font-size: 0.65rem; letter-spacing: 0.1em; }
+
+    /* ANIMATIONS */
+    .fade-up { opacity: 0; transform: translateY(28px); transition: opacity 0.7s ease, transform 0.7s ease; }
+    .fade-up.visible { opacity: 1; transform: none; }
+
+    /* RESPONSIVE */
+    @media (max-width: 1000px) { .gis-cards { grid-template-columns: 1fr 1fr; } .workflow-steps { grid-template-columns: 1fr 1fr 1fr; } }
+    @media (max-width: 900px) {
+      nav { padding: 1.1rem 1.5rem; } .nav-links { display: none; }
+      .hero, section { padding: 5rem 1.5rem 4rem; }
+      .about-inner, .contact-grid, .edu-grid { grid-template-columns: 1fr; gap: 2.5rem; }
+      .projects-grid, .certs-grid { grid-template-columns: 1fr 1fr; }
+      .gis-cards { grid-template-columns: 1fr 1fr; }
+      footer { flex-direction: column; gap: 1rem; text-align: center; }
+    }
+    @media (max-width: 600px) {
+      .projects-grid, .certs-grid, .gis-cards { grid-template-columns: 1fr; }
+      .workflow-steps { grid-template-columns: 1fr 1fr; }
+      .workflow-steps::before { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">David Sungani · GIS</div>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#gis-role">GIS Work</a></li>
+    <li><a href="#projects">Projects</a></li>
+    <li><a href="#certs">Certificates</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-circles">
+    <svg viewBox="0 0 380 380" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#2a5c45" stroke-width="0.8">
+      <circle cx="190" cy="190" r="30"/><circle cx="190" cy="190" r="55"/><circle cx="190" cy="190" r="82"/>
+      <circle cx="190" cy="190" r="111"/><circle cx="190" cy="190" r="142"/><circle cx="190" cy="190" r="175"/>
+      <line x1="190" y1="15" x2="190" y2="365"/><line x1="15" y1="190" x2="365" y2="190"/>
+      <circle cx="190" cy="190" r="4" fill="#2a5c45"/>
+    </svg>
+  </div>
+  <div class="hero-content fade-up visible">
+    <div class="hero-label">GIS Analyst · Cartographer · Hydrologist</div>
+    <h1>Mapping <em>ideas</em><br>into clarity</h1>
+    <p class="hero-sub">David Sungani crafts precise geospatial narratives — from national topographic mapping and groundwater geophysics to watershed modelling — where data becomes landscape.</p>
+    <div class="hero-ctas">
+      <a href="#projects" class="btn-primary">View Projects</a>
+      <a href="https://sites.google.com/view/david-sungani/" target="_blank" class="btn-secondary">sites.google.com/view/david-sungani →</a>
+    </div>
+  </div>
+  <div class="coords">13.9626° S, 33.7741° E · Lilongwe, Malawi</div>
+</section>
+
+<!-- PORTFOLIO HIGHLIGHT BANNER -->
+<div style="position:relative;z-index:1;background:var(--topo);padding:1.1rem 3rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;">
+  <div style="display:flex;align-items:center;gap:1rem;">
+    <span style="font-family:'DM Mono',monospace;font-size:0.7rem;letter-spacing:0.18em;text-transform:uppercase;color:rgba(255,255,255,0.6);">🌐 Full Portfolio</span>
+    <a href="https://sites.google.com/view/david-sungani/" target="_blank"
+       style="font-family:'DM Mono',monospace;font-size:0.92rem;font-weight:500;color:#ffffff;text-decoration:none;background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.35);padding:0.45rem 1.1rem;letter-spacing:0.04em;transition:background 0.2s;"
+       onmouseover="this.style.background='rgba(255,255,255,0.22)'"
+       onmouseout="this.style.background='rgba(255,255,255,0.12)'">
+      https://sites.google.com/view/david-sungani/
+    </a>
+  </div>
+  <a href="https://sites.google.com/view/david-sungani/" target="_blank"
+     style="font-family:'DM Mono',monospace;font-size:0.7rem;letter-spacing:0.12em;text-transform:uppercase;color:rgba(255,255,255,0.75);text-decoration:none;display:flex;align-items:center;gap:0.4rem;">
+    View Cartographic Works &amp; Projects →
+  </a>
+</div>
+
+<!-- ABOUT -->
+<section class="about" id="about">
+  <div class="about-inner">
+    <div class="about-text fade-up">
+      <div class="section-label">01 · About</div>
+      <h2>Clarity, Accuracy,<br>Impact</h2>
+      <p>David Sungani is a GIS Analyst and Cartographer based in <strong>Chitipi, Lilongwe, Malawi</strong>, holding a BSc in Earth Sciences (Geology) from Malawi University of Science and Technology (2024).</p>
+      <p>His work spans national topographic mapping at the Department of Surveys, groundwater geophysical surveys with the Ministry of Water and Sanitation, and spatial data collection for organisations including World Vision Malawi and CARD-LUANAR.</p>
+      <p>He brings deep expertise in QGIS, ArcGIS Pro, Google Earth Engine, and SWAT+ — combined with first-hand field experience working alongside hydrogeologists and rural communities across Malawi.</p>
+      <div class="about-stats">
+        <div class="stat-card"><div class="stat-number">60+</div><div class="stat-label">Geophysical Reports</div></div>
+        <div class="stat-card"><div class="stat-number">500+</div><div class="stat-label">Households Geo-mapped</div></div>
+        <div class="stat-card"><div class="stat-number">5</div><div class="stat-label">Certifications</div></div>
+        <div class="stat-card"><div class="stat-number">BSc</div><div class="stat-label">Earth Sciences · MUST</div></div>
+      </div>
+    </div>
+    <div class="skills-list fade-up">
+      <div class="section-label">Technical Skills</div>
+      <div class="skill-item"><div class="skill-name"><span>QGIS / ArcGIS Pro</span><span>95%</span></div><div class="skill-bar"><div class="skill-fill" style="width:95%"></div></div></div>
+      <div class="skill-item"><div class="skill-name"><span>Cartographic Design</span><span>92%</span></div><div class="skill-bar"><div class="skill-fill" style="width:92%"></div></div></div>
+      <div class="skill-item"><div class="skill-name"><span>Google Earth Engine</span><span>82%</span></div><div class="skill-bar"><div class="skill-fill" style="width:82%"></div></div></div>
+      <div class="skill-item"><div class="skill-name"><span>Hydrology / SWAT+</span><span>85%</span></div><div class="skill-bar"><div class="skill-fill" style="width:85%"></div></div></div>
+      <div class="skill-item"><div class="skill-name"><span>KoboToolbox / ODK / QField</span><span>90%</span></div><div class="skill-bar"><div class="skill-fill" style="width:90%"></div></div></div>
+      <div class="skill-item"><div class="skill-name"><span>Remote Sensing</span><span>80%</span></div><div class="skill-bar"><div class="skill-fill" style="width:80%"></div></div></div>
+      <div class="skill-item"><div class="skill-name"><span>Python / R / SPSS</span><span>72%</span></div><div class="skill-bar"><div class="skill-fill" style="width:72%"></div></div></div>
+      <div class="skill-item"><div class="skill-name"><span>GPS / GNSS Field Collection</span><span>93%</span></div><div class="skill-bar"><div class="skill-fill" style="width:93%"></div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- WHAT A GIS ANALYST DOES -->
+<section class="gis-role" id="gis-role">
+  <div class="gis-role-inner fade-up">
+    <div class="section-label">02 · The Discipline</div>
+    <h2>What a GIS Analyst Does</h2>
+    <p class="gis-intro">A Geographic Information Systems (GIS) Analyst collects, manages, analyses, and visualises spatial data to solve real-world problems — from planning infrastructure and managing natural resources to supporting disaster response and environmental conservation.</p>
+
+    <div class="gis-cards">
+      <div class="gis-card">
+        <div class="gis-card-icon">🗺️</div>
+        <h4>Spatial Data Collection</h4>
+        <p>Gathering geographic data from field surveys, GPS devices, satellite imagery, remote sensors, and existing databases. This includes verifying accuracy, cleaning datasets, and standardising coordinate reference systems.</p>
+      </div>
+      <div class="gis-card">
+        <div class="gis-card-icon">🔬</div>
+        <h4>Geospatial Analysis</h4>
+        <p>Applying spatial operations — overlay analysis, buffer zones, network routing, terrain modelling, and raster analysis — to extract patterns, relationships, and insights from geographic data that inform critical decisions.</p>
+      </div>
+      <div class="gis-card">
+        <div class="gis-card-icon">📐</div>
+        <h4>Cartographic Design</h4>
+        <p>Producing accurate, visually compelling maps for government, public, and research use. This requires mastery of map projections, symbology, colour theory, scale, typography, and cartographic standards.</p>
+      </div>
+      <div class="gis-card">
+        <div class="gis-card-icon">💧</div>
+        <h4>Environmental & Hydrological GIS</h4>
+        <p>Applying spatial tools to water resource management — delineating watersheds, modelling runoff, mapping aquifers, and analysing land cover change — to support sustainable environmental planning.</p>
+      </div>
+      <div class="gis-card">
+        <div class="gis-card-icon">🛰️</div>
+        <h4>Remote Sensing</h4>
+        <p>Processing and classifying satellite and aerial imagery using platforms like Google Earth Engine and SNAP to monitor land use change, vegetation health (NDVI), surface water extent, and disaster impact.</p>
+      </div>
+      <div class="gis-card">
+        <div class="gis-card-icon">🗄️</div>
+        <h4>Geodatabase Management</h4>
+        <p>Designing and maintaining enterprise spatial databases (PostGIS, ESRI geodatabases) that store, index, and serve geographic data reliably to multiple users and downstream applications.</p>
+      </div>
+      <div class="gis-card">
+        <div class="gis-card-icon">📱</div>
+        <h4>Mobile & Field GIS</h4>
+        <p>Deploying mobile data collection tools such as KoboToolbox, ODK, QField, and SurveyCTO for structured field surveys — enabling real-time data capture, validation, and synchronisation in remote areas.</p>
+      </div>
+      <div class="gis-card">
+        <div class="gis-card-icon">📊</div>
+        <h4>Reporting & Visualisation</h4>
+        <p>Translating complex spatial analyses into maps, dashboards, infographics, and technical reports that communicate findings clearly to decision-makers, government bodies, NGOs, and the public.</p>
+      </div>
+    </div>
+
+    <div class="gis-workflow">
+      <h3>Typical GIS Workflow</h3>
+      <div class="workflow-steps">
+        <div class="workflow-step"><div class="workflow-dot"></div><div class="workflow-num">01</div><div class="workflow-label">Define Problem &amp; Scope</div></div>
+        <div class="workflow-step"><div class="workflow-dot"></div><div class="workflow-num">02</div><div class="workflow-label">Collect &amp; Acquire Data</div></div>
+        <div class="workflow-step"><div class="workflow-dot"></div><div class="workflow-num">03</div><div class="workflow-label">Clean &amp; Validate</div></div>
+        <div class="workflow-step"><div class="workflow-dot"></div><div class="workflow-num">04</div><div class="workflow-label">Analyse Spatially</div></div>
+        <div class="workflow-step"><div class="workflow-dot"></div><div class="workflow-num">05</div><div class="workflow-label">Map &amp; Communicate</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section class="projects-section" id="projects">
+  <div class="projects-inner fade-up">
+    <div class="projects-header">
+      <div><div class="section-label">03 · Projects</div><h2>Selected Works</h2></div>
+      <a href="https://sites.google.com/view/david-sungani/project-page" target="_blank" class="btn-secondary">All Projects →</a>
+    </div>
+    <div class="projects-grid">
+
+      <!-- 1: Groundwater -->
+      <div class="project-card">
+        <div class="project-map">
+          <svg viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg">
+            <rect width="320" height="180" fill="#eef5f1"/>
+            <defs><pattern id="g1" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M16 0L0 0 0 16" fill="none" stroke="#c8e0d4" stroke-width="0.4"/></pattern></defs>
+            <rect width="320" height="180" fill="url(#g1)"/>
+            <path d="M140 20L155 30 170 25 180 40 185 60 180 80 190 100 185 120 175 140 165 155 150 160 135 155 125 140 120 120 115 100 120 80 115 60 120 40 130 28Z" fill="#d4ede3" stroke="#2a5c45" stroke-width="1.2" opacity="0.8"/>
+            <path d="M168 30L178 45 182 65 178 85 172 100 168 110 163 105 165 85 168 65 165 45Z" fill="#b8d4f0" stroke="#7ab0d4" stroke-width="0.8" opacity="0.8"/>
+            <circle cx="145" cy="55" r="3.5" fill="#c8783a"/><circle cx="155" cy="70" r="3.5" fill="#c8783a"/>
+            <circle cx="140" cy="85" r="3.5" fill="#c8783a"/><circle cx="152" cy="100" r="3.5" fill="#c8783a"/>
+            <circle cx="135" cy="115" r="3.5" fill="#c8783a"/><circle cx="148" cy="125" r="3" fill="#c8783a"/>
+            <circle cx="130" cy="70" r="3" fill="#c8783a"/><circle cx="143" cy="42" r="3" fill="#c8783a"/>
+            <circle cx="158" cy="140" r="3" fill="#c8783a"/><circle cx="128" cy="98" r="2.5" fill="#c8783a"/>
+            <rect x="5" y="145" width="95" height="30" fill="rgba(255,255,255,0.85)"/>
+            <circle cx="13" cy="155" r="3.5" fill="#c8783a"/><text x="20" y="159" fill="#2a5c45" font-size="7.5" font-family="monospace">Survey Sites (60+)</text>
+            <rect x="8" y="163" width="8" height="5" fill="#b8d4f0" stroke="#7ab0d4" stroke-width="0.5"/><text x="20" y="169" fill="#2a5c45" font-size="7.5" font-family="monospace">Lake Malawi</text>
+          </svg>
+        </div>
+        <div class="project-body">
+          <div class="project-tag">Hydrogeology</div>
+          <div class="project-title">Groundwater Survey Site Mapping</div>
+          <p class="project-desc">Compiled and geocoded 60+ geophysical reports into a spatial database mapping every surveyed groundwater site across Malawi — bridging field hydrogeology with GIS analysis and cartographic presentation.</p>
+          <div class="project-tools"><span class="tool-chip">QGIS</span><span class="tool-chip">Geophysical Reports</span><span class="tool-chip">Spatial Database</span></div>
+        </div>
+      </div>
+
+      <!-- 2: Watershed -->
+      <div class="project-card">
+        <div class="project-map">
+          <svg viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg">
+            <rect width="320" height="180" fill="#e8f2ee"/>
+            <defs><pattern id="g2" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M16 0L0 0 0 16" fill="none" stroke="#c8e0d4" stroke-width="0.4"/></pattern></defs>
+            <rect width="320" height="180" fill="url(#g2)"/>
+            <ellipse cx="160" cy="90" rx="130" ry="72" fill="#d4eade" opacity="0.6"/>
+            <ellipse cx="160" cy="90" rx="95" ry="52" fill="#b8d4c4" opacity="0.5"/>
+            <ellipse cx="160" cy="90" rx="63" ry="36" fill="#9ac0ac" opacity="0.5"/>
+            <ellipse cx="160" cy="90" rx="35" ry="20" fill="#7aac94" opacity="0.5"/>
+            <ellipse cx="160" cy="90" rx="130" ry="72" fill="none" stroke="#2a5c45" stroke-width="0.5" opacity="0.5"/>
+            <ellipse cx="160" cy="90" rx="95" ry="52" fill="none" stroke="#2a5c45" stroke-width="0.5" opacity="0.6"/>
+            <ellipse cx="160" cy="90" rx="63" ry="36" fill="none" stroke="#2a5c45" stroke-width="0.6" opacity="0.6"/>
+            <ellipse cx="160" cy="90" rx="35" ry="20" fill="none" stroke="#2a5c45" stroke-width="0.7" opacity="0.7"/>
+            <path d="M160 70Q145 80 118 96Q93 108 62 130" fill="none" stroke="#4a9ad0" stroke-width="2"/>
+            <path d="M160 70Q175 80 198 96Q218 108 248 128" fill="none" stroke="#4a9ad0" stroke-width="2"/>
+            <path d="M160 70L160 28" fill="none" stroke="#4a9ad0" stroke-width="1.5"/>
+            <path d="M118 96Q106 104 92 120" fill="none" stroke="#4a9ad0" stroke-width="1"/>
+            <path d="M198 96Q208 104 218 120" fill="none" stroke="#4a9ad0" stroke-width="1"/>
+            <path d="M28 18Q80 38 132 50Q160 55 188 50Q240 38 292 18" fill="none" stroke="#c8783a" stroke-width="1.5" stroke-dasharray="5,3"/>
+            <circle cx="160" cy="70" r="5" fill="#c8783a"/>
+            <text x="166" y="68" fill="#c8783a" font-size="8" font-family="monospace">Pour Point</text>
+            <text x="55" y="14" fill="#c8783a" font-size="7" font-family="monospace">- - Watershed Divide</text>
+          </svg>
+        </div>
+        <div class="project-body">
+          <div class="project-tag">Hydrology</div>
+          <div class="project-title">Watershed & Hydrology Modelling</div>
+          <p class="project-desc">DEM-based watershed delineation modelling to map drainage patterns, sub-basin boundaries, and runoff behaviour — supporting water resource planning and environmental site assessment.</p>
+          <div class="project-tools"><span class="tool-chip">SWAT+</span><span class="tool-chip">ArcGIS</span><span class="tool-chip">DEM Analysis</span><span class="tool-chip">Google Earth Engine</span></div>
+        </div>
+      </div>
+
+      <!-- 3: National Topo -->
+      <div class="project-card">
+        <div class="project-map">
+          <svg viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg">
+            <rect width="320" height="180" fill="#f0ede6"/>
+            <defs><pattern id="g3" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0L0 0 0 20" fill="none" stroke="#dcd8d0" stroke-width="0.5"/></pattern></defs>
+            <rect width="320" height="180" fill="url(#g3)"/>
+            <path d="M40 90L280 90" stroke="#e8c870" stroke-width="4" opacity="0.6"/>
+            <path d="M160 20L160 160" stroke="#e8c870" stroke-width="3" opacity="0.5"/>
+            <path d="M70 30L250 150" stroke="#d4b460" stroke-width="2" opacity="0.4"/>
+            <rect x="80" y="60" width="18" height="14" fill="#b0a898" stroke="#888078" stroke-width="0.8"/>
+            <rect x="105" y="58" width="12" height="16" fill="#b0a898" stroke="#888078" stroke-width="0.8"/>
+            <rect x="190" y="62" width="20" height="12" fill="#b0a898" stroke="#888078" stroke-width="0.8"/>
+            <rect x="215" y="60" width="14" height="18" fill="#b0a898" stroke="#888078" stroke-width="0.8"/>
+            <rect x="130" y="108" width="16" height="14" fill="#b0a898" stroke="#888078" stroke-width="0.8"/>
+            <rect x="150" y="106" width="22" height="12" fill="#b0a898" stroke="#888078" stroke-width="0.8"/>
+            <rect x="60" y="40" width="80" height="60" fill="none" stroke="#8a7060" stroke-width="0.8" stroke-dasharray="3,2"/>
+            <rect x="145" y="40" width="115" height="55" fill="none" stroke="#8a7060" stroke-width="0.8" stroke-dasharray="3,2"/>
+            <rect x="60" y="103" width="115" height="55" fill="none" stroke="#8a7060" stroke-width="0.8" stroke-dasharray="3,2"/>
+            <rect x="178" y="103" width="80" height="55" fill="none" stroke="#8a7060" stroke-width="0.8" stroke-dasharray="3,2"/>
+            <circle cx="240" cy="135" r="8" fill="#8ab898" opacity="0.5"/><circle cx="255" cy="130" r="6" fill="#8ab898" opacity="0.5"/>
+            <path d="M285 25L285 10M282 15L285 10 288 15" stroke="#2a5c45" stroke-width="1.5" fill="none"/>
+            <text x="282" y="32" fill="#2a5c45" font-size="8" font-family="monospace">N</text>
+            <line x1="20" y1="168" x2="70" y2="168" stroke="#2a5c45" stroke-width="1.5"/>
+            <line x1="20" y1="165" x2="20" y2="171" stroke="#2a5c45" stroke-width="1.5"/>
+            <line x1="70" y1="165" x2="70" y2="171" stroke="#2a5c45" stroke-width="1.5"/>
+            <text x="22" y="177" fill="#2a5c45" font-size="7" font-family="monospace">0    500m</text>
+          </svg>
+        </div>
+        <div class="project-body">
+          <div class="project-tag">Cartography</div>
+          <div class="project-title">National Topographic Mapping</div>
+          <p class="project-desc">Digitised and updated national topographic maps at the Department of Surveys, Lilongwe, using aerial imagery. Maintained cadastral parcel boundaries ensuring legal accuracy in Malawi's national land database.</p>
+          <div class="project-tools"><span class="tool-chip">ArcGIS Pro</span><span class="tool-chip">QGIS</span><span class="tool-chip">Aerial Imagery</span><span class="tool-chip">Cadastral Data</span></div>
+        </div>
+      </div>
+
+      <!-- 4: LULC -->
+      <div class="project-card">
+        <div class="project-map">
+          <svg viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg">
+            <rect width="320" height="180" fill="#c8dfc8"/>
+            <polygon points="60,0 180,0 220,50 200,100 160,120 80,110 30,70 40,20" fill="#8ab870" opacity="0.85"/>
+            <polygon points="170,0 320,0 320,60 280,90 230,80 210,40" fill="#e8d888" opacity="0.8"/>
+            <polygon points="0,80 60,70 100,90 90,150 0,160" fill="#c8e8f0" opacity="0.8"/>
+            <polygon points="120,120 200,110 240,140 220,180 100,180 80,160" fill="#d4c898" opacity="0.8"/>
+            <polygon points="240,90 320,60 320,150 270,160" fill="#b0d0b0" opacity="0.8"/>
+            <polygon points="60,0 180,0 220,50 200,100 160,120 80,110 30,70 40,20" fill="none" stroke="#5a8840" stroke-width="0.8"/>
+            <polygon points="170,0 320,0 320,60 280,90 230,80 210,40" fill="none" stroke="#b8a840" stroke-width="0.8"/>
+            <polygon points="0,80 60,70 100,90 90,150 0,160" fill="none" stroke="#4a90b0" stroke-width="0.8"/>
+            <polygon points="120,120 200,110 240,140 220,180 100,180 80,160" fill="none" stroke="#907858" stroke-width="0.8"/>
+            <rect x="5" y="5" width="102" height="72" fill="rgba(255,255,255,0.88)" rx="2"/>
+            <rect x="9" y="10" width="8" height="6" fill="#8ab870"/><text x="21" y="17" fill="#333" font-size="7.5" font-family="monospace">Agriculture</text>
+            <rect x="9" y="21" width="8" height="6" fill="#e8d888"/><text x="21" y="28" fill="#333" font-size="7.5" font-family="monospace">Cropland</text>
+            <rect x="9" y="32" width="8" height="6" fill="#c8e8f0"/><text x="21" y="39" fill="#333" font-size="7.5" font-family="monospace">Water Body</text>
+            <rect x="9" y="43" width="8" height="6" fill="#d4c898"/><text x="21" y="50" fill="#333" font-size="7.5" font-family="monospace">Urban</text>
+            <rect x="9" y="54" width="8" height="6" fill="#b0d0b0"/><text x="21" y="61" fill="#333" font-size="7.5" font-family="monospace">Shrubland</text>
+            <rect x="9" y="65" width="8" height="6" fill="#c8dfc8"/><text x="21" y="72" fill="#333" font-size="7.5" font-family="monospace">Forest</text>
+            <text x="170" y="174" fill="#333" font-size="7" font-family="monospace">Sentinel-2 Classification</text>
+          </svg>
+        </div>
+        <div class="project-body">
+          <div class="project-tag">Remote Sensing</div>
+          <div class="project-title">Land Use & Land Cover Analysis</div>
+          <p class="project-desc">Multi-temporal Sentinel-2 classification to monitor vegetation cover, agricultural expansion, and surface water dynamics across southern Africa using Google Earth Engine.</p>
+          <div class="project-tools"><span class="tool-chip">Google Earth Engine</span><span class="tool-chip">Sentinel-2</span><span class="tool-chip">NDVI</span><span class="tool-chip">QGIS</span></div>
+        </div>
+      </div>
+
+      <!-- 5: Farm Parcels -->
+      <div class="project-card">
+        <div class="project-map">
+          <svg viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg">
+            <rect width="320" height="180" fill="#f0f4ec"/>
+            <polygon points="30,25 105,20 110,75 35,80" fill="#d4e8c4" stroke="#5a8840" stroke-width="1.2"/>
+            <polygon points="108,22 185,18 190,72 112,77" fill="#c8e0b8" stroke="#5a8840" stroke-width="1.2"/>
+            <polygon points="188,20 265,25 268,78 192,74" fill="#d8ecca" stroke="#5a8840" stroke-width="1.2"/>
+            <polygon points="32,83 108,78 112,135 36,140" fill="#c4e4b8" stroke="#5a8840" stroke-width="1.2"/>
+            <polygon points="110,78 188,74 190,132 114,137" fill="#d0e8c0" stroke="#5a8840" stroke-width="1.2"/>
+            <polygon points="190,76 265,80 262,135 192,134" fill="#c8e0b4" stroke="#5a8840" stroke-width="1.2"/>
+            <circle cx="30" cy="25" r="3" fill="#c8783a"/><circle cx="105" cy="20" r="3" fill="#c8783a"/>
+            <circle cx="185" cy="18" r="3" fill="#c8783a"/><circle cx="265" cy="25" r="3" fill="#c8783a"/>
+            <circle cx="30" cy="83" r="3" fill="#c8783a"/><circle cx="265" cy="80" r="3" fill="#c8783a"/>
+            <circle cx="36" cy="140" r="3" fill="#c8783a"/><circle cx="262" cy="135" r="3" fill="#c8783a"/>
+            <text x="55" y="52" fill="#2a5c45" font-size="9" font-family="monospace" font-weight="bold">P-001</text>
+            <text x="133" y="50" fill="#2a5c45" font-size="9" font-family="monospace" font-weight="bold">P-002</text>
+            <text x="210" y="52" fill="#2a5c45" font-size="9" font-family="monospace" font-weight="bold">P-003</text>
+            <text x="55" y="110" fill="#2a5c45" font-size="9" font-family="monospace" font-weight="bold">P-004</text>
+            <text x="133" y="108" fill="#2a5c45" font-size="9" font-family="monospace" font-weight="bold">P-005</text>
+            <text x="210" y="108" fill="#2a5c45" font-size="9" font-family="monospace" font-weight="bold">P-006</text>
+            <rect x="0" y="148" width="320" height="32" fill="rgba(42,92,69,0.08)"/>
+            <text x="15" y="168" fill="#2a5c45" font-size="8" font-family="monospace">200+ Farm Parcels · 500+ Households · CARD-LUANAR · Lilongwe</text>
+          </svg>
+        </div>
+        <div class="project-body">
+          <div class="project-tag">Field GIS</div>
+          <div class="project-title">Farm Parcel Geo-mapping · CARD-LUANAR</div>
+          <p class="project-desc">Digitally registered 500+ households and geo-mapped 200+ farm parcels in Lilongwe using GPS — producing accurate, validated datasets for agricultural research and rural land management.</p>
+          <div class="project-tools"><span class="tool-chip">GPS/GNSS</span><span class="tool-chip">KoboToolbox</span><span class="tool-chip">QGIS</span><span class="tool-chip">ODK</span></div>
+        </div>
+      </div>
+
+      <!-- 6: Household Survey -->
+      <div class="project-card">
+        <div class="project-map">
+          <svg viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg">
+            <rect width="320" height="180" fill="#eef2f8"/>
+            <defs>
+              <radialGradient id="hh1" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#c8783a" stop-opacity="0.5"/><stop offset="100%" stop-color="#c8783a" stop-opacity="0"/></radialGradient>
+              <radialGradient id="hh2" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#2a5c45" stop-opacity="0.4"/><stop offset="100%" stop-color="#2a5c45" stop-opacity="0"/></radialGradient>
+            </defs>
+            <path d="M50 20L150 15 200 40 210 80 190 120 150 150 90 155 40 130 30 80Z" fill="#e0e8f4" stroke="#a0b0c8" stroke-width="1"/>
+            <path d="M200 40L270 30 290 70 280 120 240 150 190 120 210 80Z" fill="#d8e4f0" stroke="#a0b0c8" stroke-width="1"/>
+            <path d="M150 150L190 120 240 150 230 178 170 178Z" fill="#e4ecf8" stroke="#a0b0c8" stroke-width="1"/>
+            <circle cx="115" cy="80" r="45" fill="url(#hh1)" opacity="0.7"/>
+            <circle cx="240" cy="75" r="32" fill="url(#hh2)" opacity="0.7"/>
+            <circle cx="165" cy="150" r="22" fill="url(#hh1)" opacity="0.6"/>
+            <circle cx="100" cy="65" r="2.5" fill="#c8783a"/><circle cx="120" cy="72" r="2.5" fill="#c8783a"/>
+            <circle cx="108" cy="88" r="2.5" fill="#c8783a"/><circle cx="130" cy="85" r="2.5" fill="#c8783a"/>
+            <circle cx="90" cy="95" r="2.5" fill="#c8783a"/><circle cx="115" cy="100" r="2.5" fill="#c8783a"/>
+            <circle cx="235" cy="65" r="2.5" fill="#2a5c45"/><circle cx="248" cy="75" r="2.5" fill="#2a5c45"/>
+            <circle cx="240" cy="88" r="2.5" fill="#2a5c45"/><circle cx="228" cy="78" r="2.5" fill="#2a5c45"/>
+            <circle cx="162" cy="145" r="2.5" fill="#c8783a"/><circle cx="172" cy="155" r="2.5" fill="#c8783a"/>
+            <rect x="5" y="132" width="110" height="42" fill="rgba(255,255,255,0.88)" rx="2"/>
+            <circle cx="13" cy="143" r="3" fill="#c8783a"/><text x="20" y="147" fill="#333" font-size="7.5" font-family="monospace">BSL / MVC Survey</text>
+            <circle cx="13" cy="157" r="3" fill="#2a5c45"/><text x="20" y="161" fill="#333" font-size="7.5" font-family="monospace">Household Cluster</text>
+            <text x="175" y="174" fill="#6b6560" font-size="7" font-family="monospace">World Vision Malawi</text>
+          </svg>
+        </div>
+        <div class="project-body">
+          <div class="project-tag">Survey & Data Collection</div>
+          <div class="project-title">BSL & MVC Household Mapping</div>
+          <p class="project-desc">Led household data collection for World Vision Malawi's BSL and MVC surveys across Blantyre and multiple districts — capturing poverty levels and vulnerability indicators using structured mobile digital tools.</p>
+          <div class="project-tools"><span class="tool-chip">KoboToolbox</span><span class="tool-chip">SurveyCTO</span><span class="tool-chip">LMMS</span><span class="tool-chip">Android</span></div>
+        </div>
+      </div>
+
+      <!-- 7: Drone Photogrammetry -->
+      <div class="project-card">
+        <div class="project-map">
+          <svg viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg">
+            <rect width="320" height="180" fill="#1a1a2e"/>
+            <defs><pattern id="gd" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0L0 0 0 20" fill="none" stroke="#2a2a4a" stroke-width="0.5"/></pattern></defs>
+            <rect width="320" height="180" fill="url(#gd)"/>
+            <!-- Point cloud dots -->
+            <circle cx="80" cy="110" r="1.5" fill="#4af0a0" opacity="0.8"/>
+            <circle cx="95" cy="105" r="1.5" fill="#4af0a0" opacity="0.9"/>
+            <circle cx="110" cy="100" r="1.5" fill="#4af0c0" opacity="0.8"/>
+            <circle cx="125" cy="98" r="1.5" fill="#4af0a0" opacity="0.9"/>
+            <circle cx="140" cy="92" r="1.5" fill="#6af0b0" opacity="0.8"/>
+            <circle cx="155" cy="88" r="2" fill="#4af0a0" opacity="0.9"/>
+            <circle cx="170" cy="84" r="1.5" fill="#4af0c0" opacity="0.8"/>
+            <circle cx="185" cy="90" r="1.5" fill="#4af0a0" opacity="0.9"/>
+            <circle cx="200" cy="96" r="1.5" fill="#6af0b0" opacity="0.8"/>
+            <circle cx="215" cy="102" r="1.5" fill="#4af0a0" opacity="0.8"/>
+            <circle cx="230" cy="108" r="1.5" fill="#4af0c0" opacity="0.9"/>
+            <circle cx="88" cy="120" r="1.5" fill="#20c0f0" opacity="0.7"/>
+            <circle cx="103" cy="115" r="1.5" fill="#20c0f0" opacity="0.8"/>
+            <circle cx="118" cy="112" r="1.5" fill="#20c0f0" opacity="0.7"/>
+            <circle cx="133" cy="108" r="2" fill="#20c0f0" opacity="0.9"/>
+            <circle cx="148" cy="104" r="1.5" fill="#20c0f0" opacity="0.7"/>
+            <circle cx="163" cy="100" r="1.5" fill="#20c0f0" opacity="0.8"/>
+            <circle cx="178" cy="104" r="1.5" fill="#20c0f0" opacity="0.7"/>
+            <circle cx="193" cy="108" r="1.5" fill="#20c0f0" opacity="0.9"/>
+            <circle cx="208" cy="114" r="1.5" fill="#20c0f0" opacity="0.7"/>
+            <circle cx="223" cy="118" r="1.5" fill="#20c0f0" opacity="0.8"/>
+            <!-- Drone icon -->
+            <circle cx="160" cy="40" r="6" fill="none" stroke="#c8783a" stroke-width="1.5"/>
+            <line x1="152" y1="32" x2="148" y2="28" stroke="#c8783a" stroke-width="1.2"/><circle cx="146" cy="26" r="3" fill="#c8783a" opacity="0.7"/>
+            <line x1="168" y1="32" x2="172" y2="28" stroke="#c8783a" stroke-width="1.2"/><circle cx="174" cy="26" r="3" fill="#c8783a" opacity="0.7"/>
+            <line x1="152" y1="48" x2="148" y2="52" stroke="#c8783a" stroke-width="1.2"/><circle cx="146" cy="54" r="3" fill="#c8783a" opacity="0.7"/>
+            <line x1="168" y1="48" x2="172" y2="52" stroke="#c8783a" stroke-width="1.2"/><circle cx="174" cy="54" r="3" fill="#c8783a" opacity="0.7"/>
+            <!-- Flight path -->
+            <path d="M160 46 L160 80" stroke="#c8783a" stroke-width="0.8" stroke-dasharray="3,2" opacity="0.5"/>
+            <text x="15" y="170" fill="#4af0a0" font-size="8" font-family="monospace">Point Cloud · DSM · Orthomosaic</text>
+          </svg>
+        </div>
+        <div class="project-body">
+          <div class="project-tag">Photogrammetry</div>
+          <div class="project-title">Drone Mapping & 3D Point Cloud Generation</div>
+          <p class="project-desc">Processing UAV/drone imagery using ArcGIS Drone2Map to generate orthorectified mosaics, Digital Surface Models (DSMs), and 3D point clouds for terrain analysis and infrastructure planning.</p>
+          <div class="project-tools"><span class="tool-chip">ArcGIS Drone2Map</span><span class="tool-chip">UAV Imagery</span><span class="tool-chip">DSM/DTM</span><span class="tool-chip">Orthomosaics</span></div>
+        </div>
+      </div>
+
+      <!-- 8: Disaster Risk Mapping -->
+      <div class="project-card">
+        <div class="project-map">
+          <svg viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg">
+            <rect width="320" height="180" fill="#f8f0e8"/>
+            <defs>
+              <linearGradient id="flood" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#c8e8f8"/><stop offset="100%" stop-color="#4090c0"/></linearGradient>
+            </defs>
+            <!-- Terrain -->
+            <path d="M0 140 Q40 120 80 130 Q120 140 160 125 Q200 110 240 120 Q280 130 320 118 L320 180 L0 180Z" fill="#c8d8a0" opacity="0.8"/>
+            <path d="M0 155 Q60 135 120 145 Q180 155 240 140 Q280 135 320 142 L320 180 L0 180Z" fill="#b0c890" opacity="0.7"/>
+            <!-- Flood zones -->
+            <path d="M0 160 Q40 148 80 155 Q120 162 160 150 Q200 138 240 148 Q280 158 320 152 L320 180 L0 180Z" fill="url(#flood)" opacity="0.5"/>
+            <path d="M0 168 Q60 158 120 165 Q180 172 240 162 Q280 158 320 164 L320 180 L0 180Z" fill="#2060a0" opacity="0.4"/>
+            <!-- Risk zones legend -->
+            <rect x="8" y="8" width="105" height="75" fill="rgba(255,255,255,0.9)" rx="2"/>
+            <text x="13" y="22" fill="#333" font-size="8" font-family="monospace" font-weight="bold">FLOOD RISK ZONES</text>
+            <rect x="13" y="28" width="10" height="6" fill="#ff4040" opacity="0.7"/><text x="27" y="35" fill="#333" font-size="7" font-family="monospace">High Risk</text>
+            <rect x="13" y="38" width="10" height="6" fill="#ff9900" opacity="0.7"/><text x="27" y="45" fill="#333" font-size="7" font-family="monospace">Medium Risk</text>
+            <rect x="13" y="48" width="10" height="6" fill="#ffdd00" opacity="0.7"/><text x="27" y="55" fill="#333" font-size="7" font-family="monospace">Low Risk</text>
+            <rect x="13" y="58" width="10" height="6" fill="#4090c0" opacity="0.5"/><text x="27" y="65" fill="#333" font-size="7" font-family="monospace">Flood Plain</text>
+            <rect x="13" y="68" width="10" height="6" fill="#c8d8a0"/><text x="27" y="75" fill="#333" font-size="7" font-family="monospace">Safe Elevation</text>
+            <!-- Risk patches -->
+            <ellipse cx="200" cy="130" rx="35" ry="18" fill="#ff4040" opacity="0.3"/>
+            <ellipse cx="120" cy="138" rx="45" ry="15" fill="#ff9900" opacity="0.25"/>
+            <ellipse cx="270" cy="125" rx="30" ry="14" fill="#ffdd00" opacity="0.3"/>
+          </svg>
+        </div>
+        <div class="project-body">
+          <div class="project-tag">Disaster Risk GIS</div>
+          <div class="project-title">Flood Risk & Disaster Vulnerability Mapping</div>
+          <p class="project-desc">Spatial modelling of flood inundation zones, landslide susceptibility, and disaster risk areas using DEM analysis and hydrological tools — supporting emergency planning and climate resilience strategies.</p>
+          <div class="project-tools"><span class="tool-chip">ArcGIS</span><span class="tool-chip">DEM/HEC-RAS</span><span class="tool-chip">Flood Modelling</span><span class="tool-chip">Risk Mapping</span></div>
+        </div>
+      </div>
+
+      <!-- 9: Infrastructure GIS -->
+      <div class="project-card">
+        <div class="project-map">
+          <svg viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg">
+            <rect width="320" height="180" fill="#f2f4f0"/>
+            <defs><pattern id="gi" width="18" height="18" patternUnits="userSpaceOnUse"><path d="M18 0L0 0 0 18" fill="none" stroke="#e0e4dc" stroke-width="0.5"/></pattern></defs>
+            <rect width="320" height="180" fill="url(#gi)"/>
+            <!-- Road network -->
+            <line x1="0" y1="90" x2="320" y2="90" stroke="#d4b060" stroke-width="5" opacity="0.7"/>
+            <line x1="160" y1="0" x2="160" y2="180" stroke="#d4b060" stroke-width="4" opacity="0.6"/>
+            <line x1="0" y1="45" x2="320" y2="45" stroke="#c8a840" stroke-width="2.5" opacity="0.5"/>
+            <line x1="0" y1="135" x2="320" y2="135" stroke="#c8a840" stroke-width="2.5" opacity="0.5"/>
+            <line x1="80" y1="0" x2="80" y2="180" stroke="#c8a840" stroke-width="2" opacity="0.4"/>
+            <line x1="240" y1="0" x2="240" y2="180" stroke="#c8a840" stroke-width="2" opacity="0.4"/>
+            <!-- Water pipe network -->
+            <path d="M30 30 L120 30 L120 150 L280 150" fill="none" stroke="#4090c0" stroke-width="2" stroke-dasharray="6,3" opacity="0.7"/>
+            <path d="M200 30 L200 90" fill="none" stroke="#4090c0" stroke-width="1.5" stroke-dasharray="4,2" opacity="0.6"/>
+            <!-- Nodes -->
+            <circle cx="120" cy="30" r="5" fill="#4090c0" opacity="0.9"/>
+            <circle cx="120" cy="150" r="5" fill="#4090c0" opacity="0.9"/>
+            <circle cx="200" cy="90" r="5" fill="#4090c0" opacity="0.9"/>
+            <circle cx="280" cy="150" r="5" fill="#4090c0" opacity="0.9"/>
+            <!-- Infrastructure icons -->
+            <rect x="145" y="75" width="30" height="30" fill="#2a5c45" opacity="0.8" rx="2"/>
+            <text x="153" y="96" fill="white" font-size="14">🏗</text>
+            <!-- Legend -->
+            <rect x="5" y="5" width="115" height="50" fill="rgba(255,255,255,0.92)" rx="2"/>
+            <line x1="10" y1="17" x2="22" y2="17" stroke="#d4b060" stroke-width="3"/><text x="26" y="21" fill="#333" font-size="7.5" font-family="monospace">Road Network</text>
+            <line x1="10" y1="29" x2="22" y2="29" stroke="#4090c0" stroke-width="2" stroke-dasharray="4,2"/><text x="26" y="33" fill="#333" font-size="7.5" font-family="monospace">Water Network</text>
+            <circle cx="16" cy="42" r="4" fill="#4090c0"/><text x="26" y="46" fill="#333" font-size="7.5" font-family="monospace">Infrastructure Node</text>
+          </svg>
+        </div>
+        <div class="project-body">
+          <div class="project-tag">Infrastructure GIS</div>
+          <div class="project-title">Urban Infrastructure Network Mapping</div>
+          <p class="project-desc">Spatial mapping and analysis of road networks, water distribution systems, and utility infrastructure — enabling route optimisation, asset management, and urban development planning.</p>
+          <div class="project-tools"><span class="tool-chip">ArcGIS Network Analyst</span><span class="tool-chip">QGIS</span><span class="tool-chip">OpenStreetMap</span><span class="tool-chip">PostGIS</span></div>
+        </div>
+      </div>
+
+      <!-- 10: Population / Health GIS -->
+      <div class="project-card">
+        <div class="project-map">
+          <svg viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg">
+            <rect width="320" height="180" fill="#f0eef8"/>
+            <defs>
+              <radialGradient id="pop1" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#7040c0" stop-opacity="0.7"/><stop offset="100%" stop-color="#7040c0" stop-opacity="0"/></radialGradient>
+              <radialGradient id="pop2" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#c04080" stop-opacity="0.6"/><stop offset="100%" stop-color="#c04080" stop-opacity="0"/></radialGradient>
+              <radialGradient id="pop3" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#4080c0" stop-opacity="0.5"/><stop offset="100%" stop-color="#4080c0" stop-opacity="0"/></radialGradient>
+            </defs>
+            <!-- District outlines -->
+            <rect x="20" y="20" width="280" height="140" fill="none" stroke="#c0b8d0" stroke-width="0.8"/>
+            <line x1="160" y1="20" x2="160" y2="160" stroke="#c0b8d0" stroke-width="0.8"/>
+            <line x1="20" y1="90" x2="300" y2="90" stroke="#c0b8d0" stroke-width="0.8"/>
+            <!-- Heat blobs -->
+            <circle cx="100" cy="60" r="55" fill="url(#pop1)"/>
+            <circle cx="220" cy="130" r="45" fill="url(#pop2)"/>
+            <circle cx="200" cy="55" r="35" fill="url(#pop3)"/>
+            <circle cx="70" cy="130" r="30" fill="url(#pop1)" opacity="0.6"/>
+            <!-- Health facility markers -->
+            <circle cx="100" cy="60" r="6" fill="#7040c0"/><text x="96" y="64" fill="white" font-size="8" font-family="monospace">+</text>
+            <circle cx="220" cy="130" r="6" fill="#c04080"/><text x="216" y="134" fill="white" font-size="8" font-family="monospace">+</text>
+            <circle cx="70" cy="130" r="5" fill="#7040c0" opacity="0.8"/>
+            <!-- Legend -->
+            <rect x="5" y="5" width="115" height="50" fill="rgba(255,255,255,0.92)" rx="2"/>
+            <circle cx="13" cy="17" r="5" fill="#7040c0" opacity="0.7"/><text x="22" y="21" fill="#333" font-size="7.5" font-family="monospace">High Density</text>
+            <circle cx="13" cy="31" r="5" fill="#c04080" opacity="0.6"/><text x="22" y="35" fill="#333" font-size="7.5" font-family="monospace">Med Density</text>
+            <circle cx="13" cy="45" r="4" fill="#7040c0"/><text x="22" y="49" fill="#333" font-size="7.5" font-family="monospace">Health Facility</text>
+            <text x="170" y="172" fill="#6b6560" font-size="7" font-family="monospace">Spatial Epidemiology</text>
+          </svg>
+        </div>
+        <div class="project-body">
+          <div class="project-tag">Health & Population GIS</div>
+          <div class="project-title">Population Density & Health Facility Analysis</div>
+          <p class="project-desc">Spatial analysis of population distribution and access to health services — identifying underserved communities, optimising facility placement, and supporting epidemiological research using kernel density estimation.</p>
+          <div class="project-tools"><span class="tool-chip">QGIS</span><span class="tool-chip">Kernel Density</span><span class="tool-chip">WorldPop Data</span><span class="tool-chip">Spatial Statistics</span></div>
+        </div>
+      </div>
+
+      <!-- 11: Imagery Classification -->
+      <div class="project-card">
+        <div class="project-map">
+          <svg viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg">
+            <rect width="320" height="180" fill="#0a1a0a"/>
+            <!-- False colour composite bands -->
+            <rect x="0" y="0" width="320" height="180" fill="#0a1a0a"/>
+            <!-- Vegetation (NIR) -->
+            <ellipse cx="120" cy="80" rx="80" ry="55" fill="#b04080" opacity="0.6"/>
+            <ellipse cx="200" cy="100" rx="60" ry="40" fill="#c05090" opacity="0.5"/>
+            <!-- Water (dark) -->
+            <ellipse cx="60" cy="140" rx="45" ry="25" fill="#001040" opacity="0.9"/>
+            <!-- Urban (bright) -->
+            <rect x="180" y="30" width="50" height="40" fill="#d0d0a0" opacity="0.6" rx="2"/>
+            <rect x="240" y="50" width="60" height="50" fill="#c8c890" opacity="0.5" rx="2"/>
+            <!-- Bare soil -->
+            <ellipse cx="260" cy="140" rx="50" ry="28" fill="#806040" opacity="0.6"/>
+            <!-- Band labels -->
+            <text x="10" y="15" fill="#ff8080" font-size="8" font-family="monospace">Band 4 (NIR)</text>
+            <text x="10" y="27" fill="#80ff80" font-size="8" font-family="monospace">Band 3 (Red)</text>
+            <text x="10" y="39" fill="#8080ff" font-size="8" font-family="monospace">Band 2 (Green)</text>
+            <text x="8" y="165" fill="#b04080" font-size="8" font-family="monospace">False Colour Composite · Sentinel-2</text>
+            <!-- NDVI scale -->
+            <rect x="270" y="10" width="12" height="120" fill="none" stroke="#444" stroke-width="0.5"/>
+            <defs><linearGradient id="ndvi" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#00aa00"/><stop offset="50%" stop-color="#ffff00"/><stop offset="100%" stop-color="#aa4400"/></linearGradient></defs>
+            <rect x="271" y="11" width="10" height="118" fill="url(#ndvi)"/>
+            <text x="285" y="18" fill="#aaa" font-size="6.5" font-family="monospace">1.0</text>
+            <text x="285" y="72" fill="#aaa" font-size="6.5" font-family="monospace">0.5</text>
+            <text x="285" y="128" fill="#aaa" font-size="6.5" font-family="monospace">0.0</text>
+            <text x="263" y="142" fill="#aaa" font-size="6" font-family="monospace">NDVI</text>
+          </svg>
+        </div>
+        <div class="project-body">
+          <div class="project-tag">Imagery Analysis</div>
+          <div class="project-title">Satellite Imagery Classification & NDVI</div>
+          <p class="project-desc">Processing multi-spectral satellite imagery to produce false colour composites, NDVI vegetation indices, and supervised land cover classifications — monitoring environmental change over time.</p>
+          <div class="project-tools"><span class="tool-chip">ArcGIS Imagery</span><span class="tool-chip">Google Earth Engine</span><span class="tool-chip">SNAP</span><span class="tool-chip">Sentinel-2</span></div>
+        </div>
+      </div>
+
+      <!-- 12: Environmental Impact -->
+      <div class="project-card">
+        <div class="project-map">
+          <svg viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg">
+            <rect width="320" height="180" fill="#eaf4ec"/>
+            <defs><pattern id="ge" width="18" height="18" patternUnits="userSpaceOnUse"><path d="M18 0L0 0 0 18" fill="none" stroke="#d0e8d4" stroke-width="0.4"/></pattern></defs>
+            <rect width="320" height="180" fill="url(#ge)"/>
+            <!-- Buffer zones around project site -->
+            <circle cx="160" cy="90" r="20" fill="#ff4040" opacity="0.25"/>
+            <circle cx="160" cy="90" r="20" fill="none" stroke="#ff4040" stroke-width="1.2"/>
+            <circle cx="160" cy="90" r="45" fill="#ff8800" opacity="0.15"/>
+            <circle cx="160" cy="90" r="45" fill="none" stroke="#ff8800" stroke-width="1" stroke-dasharray="4,2"/>
+            <circle cx="160" cy="90" r="75" fill="#ffdd00" opacity="0.1"/>
+            <circle cx="160" cy="90" r="75" fill="none" stroke="#ffdd00" stroke-width="0.8" stroke-dasharray="3,3"/>
+            <circle cx="160" cy="90" r="108" fill="#44cc44" opacity="0.07"/>
+            <circle cx="160" cy="90" r="108" fill="none" stroke="#44cc44" stroke-width="0.8" stroke-dasharray="2,4"/>
+            <!-- Project site marker -->
+            <rect x="152" y="82" width="16" height="16" fill="#cc2020" opacity="0.9" rx="2"/>
+            <text x="156" y="94" fill="white" font-size="9" font-family="monospace">⚠</text>
+            <!-- Sensitive features -->
+            <circle cx="110" cy="55" r="5" fill="#2a5c45" opacity="0.8"/>
+            <text x="88" y="50" fill="#2a5c45" font-size="7" font-family="monospace">Forest Reserve</text>
+            <circle cx="220" cy="130" r="5" fill="#4090c0" opacity="0.8"/>
+            <text x="200" y="145" fill="#4090c0" font-size="7" font-family="monospace">River</text>
+            <!-- Legend -->
+            <rect x="5" y="5" width="95" height="65" fill="rgba(255,255,255,0.9)" rx="2"/>
+            <text x="10" y="17" fill="#333" font-size="7.5" font-family="monospace" font-weight="bold">Impact Zones</text>
+            <circle cx="13" cy="28" r="4" fill="#ff4040" opacity="0.5"/><text x="21" y="32" fill="#333" font-size="7" font-family="monospace">High (0–500m)</text>
+            <circle cx="13" cy="40" r="4" fill="#ff8800" opacity="0.5"/><text x="21" y="44" fill="#333" font-size="7" font-family="monospace">Med (500–1km)</text>
+            <circle cx="13" cy="52" r="4" fill="#ffdd00" opacity="0.5"/><text x="21" y="56" fill="#333" font-size="7" font-family="monospace">Low (1–2km)</text>
+            <circle cx="13" cy="63" r="4" fill="#44cc44" opacity="0.5"/><text x="21" y="67" fill="#333" font-size="7" font-family="monospace">Study Area</text>
+          </svg>
+        </div>
+        <div class="project-body">
+          <div class="project-tag">Environmental GIS</div>
+          <div class="project-title">Environmental Impact Assessment Mapping</div>
+          <p class="project-desc">GIS-based environmental impact assessment using buffer analysis, proximity modelling, and overlay techniques to evaluate the spatial effects of development projects on ecosystems, water bodies, and communities.</p>
+          <div class="project-tools"><span class="tool-chip">QGIS</span><span class="tool-chip">Buffer Analysis</span><span class="tool-chip">Overlay Tools</span><span class="tool-chip">ArcGIS</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CERTIFICATES & EDUCATION -->
+<section class="certs-section" id="certs">
+  <div class="certs-inner fade-up">
+    <div class="section-label">04 · Credentials</div>
+    <h2>Certificates & Education</h2>
+    <div class="certs-grid">
+      <div class="cert-card"><div class="cert-year">2025 · Esri</div><div class="cert-name">ArcGIS Imagery MOOC: Foundations and Frontiers</div><div class="cert-org">📷 Photogrammetry & Imagery Analysis</div></div>
+      <div class="cert-card"><div class="cert-year">2025 · Esri</div><div class="cert-name">Cartography</div><div class="cert-org">🗺️ Map Design & Cartographic Standards</div></div>
+      <div class="cert-card"><div class="cert-year">2025 · RCMRD</div><div class="cert-name">Application of GIS in Conservation Mapping</div><div class="cert-org">🌿 Regional Centre for Mapping of Resources for Development</div></div>
+      <div class="cert-card"><div class="cert-year">2025 · Google</div><div class="cert-name">Google Data Analytics</div><div class="cert-org">📊 Data Analysis & Visualisation</div></div>
+      <div class="cert-card"><div class="cert-year">2024 · Esri</div><div class="cert-name">Using Tile-Based Processing in ArcGIS Drone2Map</div><div class="cert-org">🚁 Photogrammetric Workflows</div></div>
+      <div class="cert-card"><div class="cert-year">2024 · Esri</div><div class="cert-name">Spatial Data Science & Analytics: The New Frontier in Analytics</div><div class="cert-org">🔬 Spatial Statistics & Machine Learning</div></div>
+      <div class="cert-card"><div class="cert-year">2024 · Esri</div><div class="cert-name">Getting Started with Spatial Analysis</div><div class="cert-org">📐 Spatial Analysis Fundamentals</div></div>
+    </div>
+    <div class="edu-block">
+      <div class="section-label">Education</div>
+      <h3>Academic Background</h3>
+      <div class="edu-grid">
+        <div class="edu-card"><div class="edu-degree">Bachelor of Science in Earth Sciences (Geology)</div><div class="edu-inst">Malawi University of Science and Technology (MUST)</div><div class="edu-year">2024 · Credit</div></div>
+        <div class="edu-card"><div class="edu-degree">Malawi School Certificate of Education (MSCE)</div><div class="edu-inst">Lisumbwi Secondary School</div><div class="edu-year">2018</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section class="contact" id="contact">
+  <div class="contact-inner fade-up">
+    <div class="section-label">05 · Contact</div>
+    <h2>Let's Work Together</h2>
+    <div class="contact-grid" style="grid-template-columns:1fr;">
+      <div class="contact-info">
+        <h3>Get In Touch</h3>
+        <div class="contact-item">
+          <div class="contact-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></div>
+          <div class="contact-detail"><span>Email</span><a href="mailto:sunganidavid333@gmail.com">sunganidavid333@gmail.com</a></div>
+        </div>
+        <div class="contact-item">
+          <div class="contact-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 13.1 19.79 19.79 0 0 1 1.61 4.55a2 2 0 0 1 1.98-2.18h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 9.91a16 16 0 0 0 6.18 6.18l.91-.91a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg></div>
+          <div class="contact-detail"><span>Phone</span><a href="tel:+265885015082">+265 885 015 082</a><a href="tel:+265995717611">+265 995 717 611</a></div>
+        </div>
+        <div class="contact-item">
+          <div class="contact-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="white"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg></div>
+          <div class="contact-detail"><span>LinkedIn</span><a href="https://linkedin.com/in/davidsungani-9b41a3284" target="_blank">linkedin.com/in/davidsungani-9b41a3284</a></div>
+        </div>
+        <div class="contact-item">
+          <div class="contact-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></div>
+          <div class="contact-detail">
+            <span>Portfolio Website</span>
+            <a href="https://sites.google.com/view/david-sungani/" target="_blank" style="font-size:0.82rem;font-weight:500;color:var(--topo);text-decoration:underline;text-underline-offset:3px;">https://sites.google.com/view/david-sungani/</a>
+          </div>
+        </div>
+        <div class="contact-item">
+          <div class="contact-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></div>
+          <div class="contact-detail"><span>Location</span>Chitipi, Lilongwe · Malawi</div>
+        </div>
+        <div style="margin-top:1.5rem; display:flex; gap:0.8rem; flex-wrap:wrap;">
+          <a href="https://github.com/Davidi19" target="_blank" class="btn-primary" style="font-size:0.7rem; padding:0.7rem 1.2rem;">GitHub</a>
+          <a href="https://sites.google.com/view/david-sungani/" target="_blank" class="btn-secondary" style="font-size:0.7rem; padding:0.7rem 1.2rem;">Portfolio Site</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-logo">David Sungani</div>
+  <div class="footer-copy">© 2025 · GIS Analyst & Cartographer · Chitipi, Lilongwe · Malawi</div>
+</footer>
+
+<script>
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+  document.querySelectorAll('.project-card, .cert-card, .gis-card').forEach((el, i) => {
+    el.style.transitionDelay = `${i * 0.06}s`;
+    el.classList.add('fade-up');
+    observer.observe(el);
+  });
+</script>
+</body>
+</html>
